@@ -21,6 +21,7 @@ INSTALL = {
     "claude": "npm install -g @anthropic-ai/claude-code",
     "gemini": "npm install -g @google/gemini-cli",
 }
+LOGIN = {"codex": "codex login", "claude": "claude auth login", "gemini": "gemini (chọn Login with Google)"}
 _WORKING_MODEL = {}  # mô hình đã trả lời được, theo công cụ
 
 
@@ -76,7 +77,7 @@ def _error_line(text):
 def _refused_model(error):
     low = error.lower()
     return "model_not_found" in low or ("model" in low and any(
-        r in low for r in ("not supported", "not available", "requires a newer version", "does not exist")))
+        r in low for r in ("not supported", "not available", "requires a newer version", "does not exist", "may not exist")))
 
 
 def _ask_once(tool, prompt, model, timeout):
@@ -145,7 +146,9 @@ def _codex_cached_models():
 def ask(tool, prompt, model="", timeout=180):
     """Trả về câu trả lời dạng chữ. Mô hình bị tài khoản từ chối thì tự thử mô hình khác."""
     candidates = []
-    for m in [_WORKING_MODEL.get(tool, None), model, ""] + (_codex_cached_models()[:16] if tool == "codex" else []):
+    # Mô hình người dùng chọn trước, rồi mô hình đã chạy được, rồi mặc định.
+    # (Ứng dụng thật nên lưu _WORKING_MODEL vào file cấu hình để lần sau dùng luôn.)
+    for m in [model or None, _WORKING_MODEL.get(tool, None), ""] + (_codex_cached_models()[:16] if tool == "codex" else []):
         if m is not None and m not in candidates:
             candidates.append(m)
     last = f"{tool} không trả lời được"
@@ -156,6 +159,9 @@ def ask(tool, prompt, model="", timeout=180):
             if _refused_model(str(error)):
                 last = str(error)
                 continue
+            low = str(error).lower()
+            if any(k in low for k in ("401", "unauthorized", "not logged in", "not signed in")):
+                raise RuntimeError(f"{error}\n-> Chưa đăng nhập? Chạy: {LOGIN[tool]}") from None
             raise
         _WORKING_MODEL[tool] = candidate
         return text
