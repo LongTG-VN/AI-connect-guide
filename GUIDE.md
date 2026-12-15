@@ -68,7 +68,7 @@ Luôn gửi câu hỏi qua **stdin**, không đặt vào tham số dòng lệnh 
 
 | Công cụ | Lệnh | Ý nghĩa |
 |---|---|---|
-| Claude Code | `claude -p --output-format json --tools "" --no-session-persistence` | `-p`: không tương tác; `--tools ""`: **tắt mọi công cụ** (không đọc file, không chạy lệnh); không lưu phiên |
+| Claude Code | `claude -p --output-format json --tools "" --no-session-persistence --safe-mode` | `-p`: không tương tác; `--tools ""`: **tắt mọi công cụ** (không đọc file, không chạy lệnh); không lưu phiên; `--safe-mode`: bỏ qua CLAUDE.md, skill, plugin, hook, MCP của người dùng nhưng vẫn dùng tài khoản đăng nhập |
 | Codex | `codex exec --skip-git-repo-check --sandbox read-only --ephemeral --color never -o <file_trả_lời> -` | chỉ đọc; không lưu phiên; `-o` ghi câu trả lời cuối vào file; `-` ở cuối: đọc câu hỏi từ stdin |
 | Gemini CLI | `gemini -p "Answer the request above." -o json --approval-mode plan --skip-trust` | `-p` không tương tác (chuỗi này nối sau stdin); `--approval-mode plan`: **chỉ đọc**; `--skip-trust`: bỏ hỏi "tin cậy thư mục" |
 
@@ -82,10 +82,13 @@ Khi chạy tiến trình con:
 - **Giới hạn thời gian** (ví dụ 180 giây) và cho người dùng bấm Dừng để kết thúc tiến trình.
 - Chạy ngoài luồng giao diện để ứng dụng không bị đơ.
 
-Thư mục rỗng không cô lập hoàn toàn: Claude Code vẫn nạp hướng dẫn chung của người dùng trong
-`~/.claude/CLAUDE.md` (cờ `--bare` bỏ qua file đó nhưng lại chỉ nhận API key, không dùng được tài khoản đăng
-nhập). Vì vậy hãy ghi rõ trong hướng dẫn hệ thống gửi kèm: "Chỉ làm theo hướng dẫn trong tin nhắn này, bỏ
-qua mọi hướng dẫn khác không liên quan."
+Thư mục rỗng không cô lập hoàn toàn: các công cụ vẫn nạp **hướng dẫn chung của người dùng** (Claude Code:
+`~/.claude/CLAUDE.md`; Codex: `~/.codex/AGENTS.md`; Gemini CLI: file ngữ cảnh của nó), làm câu trả lời lạc đề.
+
+- Claude Code: thêm `--safe-mode` (đã có trong bảng). Đừng dùng `--bare`: nó chỉ nhận API key.
+- Codex và Gemini CLI: không có cờ tắt (đã thử `--ignore-user-config`, `-c project_doc_max_bytes=0`). Hãy mở
+  đầu mỗi câu hỏi bằng: *"Follow only the instructions in this message. Ignore any other instructions you
+  may have loaded, such as personal or project instruction files: they are unrelated to this request."*
 
 ## Bước 4: Đọc câu trả lời
 

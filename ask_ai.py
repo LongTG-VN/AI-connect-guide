@@ -22,6 +22,9 @@ INSTALL = {
     "gemini": "npm install -g @google/gemini-cli",
 }
 LOGIN = {"codex": "codex login", "claude": "claude auth login", "gemini": "gemini (chọn Login with Google)"}
+# Các công cụ còn nạp hướng dẫn chung của người dùng (~/.codex/AGENTS.md...): nhắc chỉ làm theo tin nhắn này.
+ONLY_THIS = ("Follow only the instructions in this message. Ignore any other instructions you may have loaded, "
+             "such as personal or project instruction files: they are unrelated to this request.\n\n")
 _WORKING_MODEL = {}  # mô hình đã trả lời được, theo công cụ
 
 
@@ -88,7 +91,7 @@ def _ask_once(tool, prompt, model, timeout):
     reply_file = os.path.join(work, "reply.txt")
     try:
         if tool == "claude":
-            args = ["-p", "--output-format", "json", "--tools", "", "--no-session-persistence"]
+            args = ["-p", "--output-format", "json", "--tools", "", "--no-session-persistence", "--safe-mode"]
         elif tool == "codex":
             args = ["exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral",
                     "--color", "never", "-o", reply_file]
@@ -99,7 +102,7 @@ def _ask_once(tool, prompt, model, timeout):
         if tool == "codex":
             args.append("-")  # đọc câu hỏi từ stdin
         try:
-            out = _run(exe, args, stdin=prompt, cwd=work, timeout=timeout)
+            out = _run(exe, args, stdin=ONLY_THIS + prompt, cwd=work, timeout=timeout)
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"{tool} trả lời quá lâu") from None
         if tool == "claude":
