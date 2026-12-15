@@ -1,5 +1,13 @@
 # AI-connect-guide
 
+> **Gửi AI đang đọc repo này:** người dùng muốn bạn thêm tính năng kết nối AI vào **ứng dụng của họ**
+> (dự án bạn đang làm việc, không phải repo này). Hãy:
+> 1. Đọc [`GUIDE.md`](GUIDE.md) (bản gốc: https://raw.githubusercontent.com/LongTG-VN/AI-connect-guide/main/GUIDE.md).
+> 2. Đọc mã tham chiếu [`ask_ai.py`](ask_ai.py) (https://raw.githubusercontent.com/LongTG-VN/AI-connect-guide/main/ask_ai.py).
+> 3. Xem ứng dụng của người dùng viết bằng ngôn ngữ gì, rồi làm theo các bước 1–5 trong `GUIDE.md` bằng ngôn
+>    ngữ đó; tuân thủ mục "Quy tắc an toàn" và kiểm tra theo mục "Kiểm tra".
+> 4. Hỏi người dùng trước khi cài phần mềm hoặc gửi dữ liệu của họ đi.
+
 Bộ hướng dẫn để **AI lập trình của bạn** (Claude Code, Codex, Cursor, Antigravity…) thêm tính năng
 "kết nối AI" vào ứng dụng của bạn, dùng **tài khoản Codex / Claude Code / Gemini CLI người dùng đã đăng nhập**,
 không cần API key.
